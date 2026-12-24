@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diccionario privado · 20 láminas</title>
+  <style>
+    :root {
+      --bg: #0e1015;
+      --surface: #151922;
+      --surface-2: #1c2230;
+      --text: #eceae4;
+      --muted: #a6adbd;
+      --accent: #c9b27c;
+      --border: rgba(236, 234, 228, 0.14);
+    }
+
+    body.parchment {
+      --bg: #f4efe6;
+      --surface: #fbf8f2;
+      --surface-2: #efe8da;
+      --text: #22201c;
+      --muted: #5c574e;
+      --accent: #7a5c2e;
+      --border: rgba(34, 32, 28, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.72;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: normal;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    .index-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .word-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .word-btn.active {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .card {
+      display: grid;
+      grid-template-columns: minmax(240px, 340px) 1fr;
+      gap: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    @media (max-width: 760px) {
+      .card { grid-template-columns: 1fr; }
+    }
+
+    .frame {
+      aspect-ratio: 4 / 5;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fallback {
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .meta {
+      font-family: system-ui, sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .entry-title {
+      margin: 6px 0 14px;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: normal;
+      font-style: italic;
+    }
+
+    .example {
+      margin-top: 18px;
+      padding-left: 16px;
+      border-left: 2px solid var(--accent);
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      gap: 12px;
+    }
+
+    .status {
+      font-family: system-ui, sans-serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Diccionario privado</h1>
+        <p class="subtitle">20 láminas · edición íntima</p>
+      </div>
+      <div class="controls">
+        <button id="themeBtn" type="button">Pergamino suave</button>
+      </div>
+    </header>
+
+    <nav class="index-bar" id="indexBar" aria-label="Índice de palabras"></nav>
+
+    <main class="card" id="card"></main>
+
+    <div class="nav-footer">
+      <button id="prevBtn" type="button">← Anterior</button>
+      <span class="status" id="counter">01 / 20</span>
+      <button id="nextBtn" type="button">Siguiente →</button>
+    </div>
+  </div>
+
+  <script>
+    const entries = [
+      {
+        num: "01",
+        word: "Mirada-órbita",
+        pos: "sustantivo femenino",
+        image: "https://i.pinimg.com/736x/38/4a/0b/384a0b5340e9775e1eefa4da0ad67147.jpg",
+        slot: "ojos.jpg",
+        definition: "La forma en que sus ojos sostienen la atención sin invadir; una gravedad tranquila que ordena lo que mira antes de decir una sola palabra.",
+        example: "Bastó una mirada-órbita para que el ruido del cuarto bajara de golpe."
+      },
+      {
+        num: "02",
+        word: "Verso-borde",
+        pos: "locución nominal",
+        image: "https://i.pinimg.com/736x/28/16/8b/28168be13dc469f968bf64db33143835.jpg",
+        slot: "labios.jpg",
+        definition: "El contorno exacto de sus labios cuando callan, cuando miden una respuesta y cuando sonríen sin apuro: un límite suave y preciso entre la contención serena y lo que de verdad siente, donde cada gesto conserva peso propio sin necesitar exageración.",
+        example: "En su verso-borde cabe más verdad, templanza y matiz que en un discurso largo; basta un leve cambio de comisura para entender si está guardando un secreto o dejando pasar una ironía limpia."
+      },
+      {
+        num: "03",
+        word: "Frecuencia-abrigo",
+        pos: "sustantivo femenino",
+        image: "https://i.pinimg.com/736x/86/3a/ea/863aea5fc6dac7fe6246753c9160f0ca.jpg",
+        slot: "voz.jpg",
+        definition: "El timbre de su voz cuando baja el volumen, acomoda el ritmo y acompaña sin invadir; no apura, no exige ni levanta espuma, sino que deja un calor parejo que hace habitable cualquier conversación tardía.",
+        example: "Cuando habla en frecuencia-abrigo, hasta la noche parece más corta y menos áspera, como si cada frase viniera envuelta en un resguardo tibio que no pide nada a cambio."
+      },
+      {
+        num: "04",
+        word: "Trazo-calma",
+        pos: "sustantivo masculino",
+        image: "https://i.pinimg.com/736x/39/53/e7/3953e73918fd263925084dedd7d9ba3b.jpg",
+        slot: "manos.jpg",
+        definition: "La precisión de sus manos al tocar, señalar, acomodar o sostener algo; un gesto medido, limpio y sin temblor superfluo que devuelve el eje a lo que está alrededor y convierte lo cotidiano en oficio.",
+        example: "Sus manos tienen ese trazo-calma que no necesita prisa ni alardes: acomodan un borde, marcan una pausa o sostienen un objeto con la seguridad de quien sabe dónde termina cada cosa."
+      },
+      {
+        num: "05",
+        word: "Equilibrio-astral",
+        pos: "locución nominal",
+        image: "https://i.pinimg.com/1200x/59/cf/15/59cf15d888674a297b02dd567e882c63.jpg",
+        slot: "libra.jpg",
+        definition: "Su pulso de Libra: sopesarlo todo con justicia, proporción y elegancia, buscando armonía incluso cuando por dentro pesa más de lo que admite o cuando el entorno empuja hacia los extremos.",
+        example: "Busca el equilibrio-astral incluso en medio de un día torcido, midiendo cada ángulo con una diplomacia lúcida que rara vez deja ver cuánto le costó sostener la balanza."
+      },
+      {
+        num: "06",
+        word: "Viñeta-eterna",
+        pos: "sustantivo femenino",
+        image: "https://i.pinimg.com/1200x/19/c8/86/19c88652467d763bdc4e5832ee8b4af9.jpg",
+        slot: "anime.jpg",
+        definition: "Esa escena de anime que se queda fija en la memoria con luz de lluvia, andén solitario o cielo lento, como si el tiempo hubiera decidido detenerse ahí para guardar un instante irrepetible.",
+        example: "Hay tardes suyas que se quedan como una viñeta-eterna, suspendidas entre el reflejo del cristal y el silencio de un tren que pasa lejos, con esa belleza quieta que no necesita música de fondo."
+      },
+      {
+        num: "07",
+        word: "Nebula-propia",
+        pos: "sustantivo femenino",
+        image: "https://i.pinimg.com/736x/d6/bd/b3/d6bdb3724b86fad152ef7c16c11292f2.jpg",
+        slot: "cosmos.jpg",
+        definition: "Su constelación interior: polvo brillante, planetas lejanos, órbitas que nadie domina y una distancia luminosa que nadie logra abarcar del todo sin aceptar primero su misterio.",
+        example: "No se le mira de frente como a un mapa ni se la resume en dos coordenadas; se intuye como una nebula-propia, hecha de luces dispersas que solo revelan su forma con paciencia."
+      },
+      {
+        num: "08",
+        word: "Pausario",
+        pos: "sustantivo masculino",
+        image: "https://i.pinimg.com/1200x/d7/bd/cf/d7bdcf852a44acc004f47d4312a076c8.jpg",
+        slot: "pausario.jpg",
+        definition: "El espacio íntimo donde suelta lo que todos esperan de ella, apaga las exigencias externas y se permite existir sin dar explicaciones, sin justificar su cansancio ni actuar un papel.",
+        example: "Hoy no hay nada que resolver ni que demostrar; quédate en tu pausario, deja que el reloj pierda filo y recupera el aire que te pertenece."
+      },
+      {
+        num: "09",
+        word: "Risa-filtro",
+        pos: "sustantivo femenino",
+        image: "https://i.pinimg.com/736x/84/48/87/844887d81f091f86936d5e2a4e6d7d1b.jpg",
+        slot: "risa.jpg",
+        definition: "La risa que no rompe la escena sino que la aclara, la depura y la devuelve a su escala real; actúa como un tamiz amable que deja pasar el alivio, aparta el orgullo innecesario y conserva intacta la dignidad del momento, incluso cuando el cansancio ya venía apretando desde horas antes.",
+        example: "Cuando el día se había puesto pesado y nadie encontraba cómo salir del atasco, bastó su risa-filtro —breve, limpia, sin burla— para que el aire cambiara de peso y volviéramos a respirar como si no hubiera habido prisa."
+      },
+      {
+        num: "10",
+        word: "Silencio-archivo",
+        pos: "sustantivo masculino",
+        image: "https://i.pinimg.com/736x/03/a8/0e/03a80e0ea0c2b0688c631fa37684c0d9.jpg",
+        slot: "silencios.jpg",
+        definition: "Lo que ella calla no por vacío, distracción ni frialdad, sino porque ya lo observó con cuidado, lo clasificó por dentro y entendió que hay verdades que ganan sentido cuando se dejan reposar en vez de soltarse a la fuerza.",
+        example: "No era un hueco incómodo ni una puerta cerrada de golpe: su silencio-archivo guardaba matices, fechas y nombres que solo saldrían a la luz cuando el momento tuviera el temple suficiente para sostenerlos."
+      },
+      {
+        num: "11",
+        word: "Memoria-hilo",
+        pos: "sustantivo femenino",
+        image: "https://i.pinimg.com/736x/02/fd/7e/02fd7e75d3c8d5ba9019668b139d956e.jpg",
+        slot: "memoria.jpg",
+        definition: "La facultad de tejer detalles mínimos —un tono de voz, una frase dicha al pasar, un color olvidado por todos— hasta formar una hebra continua que une meses distintos sin que se pierda el dibujo de lo que importa.",
+        example: "Mientras los demás ya habían dado por borrada aquella tarde, ella tiró de su memoria-hilo y recordó exactamente qué canción sonaba y qué frase quedó colgando antes de cambiar de tema."
+      },
+      {
+        num: "12",
+        word: "Paso-firma",
+        pos: "sustantivo masculino",
+        image: "https://i.pinimg.com/736x/fc/56/4b/fc564bd1998cfca6cfb70ad54f70c45b.jpg",
+        slot: "pasos.jpg",
+        definition: "La cadencia propia con la que avanza cuando ya reconoce su rumbo: un andar sin estridencias ni teatro, donde cada apoyo marca un límite sereno entre lo que quedó atrás y lo que está dispuesta a encarar.",
+        example: "Aun sin verle el rostro, su paso-firma tenía esa medida exacta de quien no corre para impresionar a nadie, pero tampoco se detiene a pedir permiso por existir."
+      },
+      {
+        num: "13",
+        word: "Abrigo-propio",
+        pos: "sustantivo masculino",
+        image: "https://i.pinimg.com/736x/9c/cf/97/9ccf976d0f2ddea038e667ef8769b64a.jpg",
+        slot: "abrigo.jpg",
+        definition: "La temperatura interior que logra sostener aun cuando el clima de afuera es hostil, gris o impredecible; un resguardo hecho de criterio, afecto medido y autonomía que no depende de que el entorno la cuide bien.",
+        example: "Afuera caía ese frío que cala los huesos y apaga las calles, pero ella seguía caminando con su abrigo-propio bien abrochado por dentro, sin pedirle calor prestado a nadie."
+      },
+      {
+        num: "14",
+        word: "Criterio-filo",
+        pos: "sustantivo masculino",
+        image: "https://i.pinimg.com/736x/6c/a9/d1/6ca9d1846c47f50ffbd424ac1586580f.jpg",
+        slot: "criterio.jpg",
+        definition: "La lucidez limpia y sobria con la que separa lo esencial de lo ruidoso, lo honesto de lo impostado, conservando siempre la cortesía y el pulso firme de quien no necesita herir para dejar claro dónde está el límite.",
+        example: "No necesitó elevar la voz ni armar escena: su criterio-filo separó en dos frases lo que era verdad de lo que solo era ruido, dejando a todos frente a su propio espejo."
+      },
+      {
+        num: "15",
+        word: "Madrugada-clara",
+        pos: "sustantivo femenino",
+        image: "https://i.pinimg.com/736x/c2/f7/cd/c2f7cde065189ab0814f6176b46323ec.jpg",
+        slot: "madrugada.jpg",
+        definition: "La franja de hora en que las exigencias del día se apagan, el teléfono deja de mandar y su pensamiento alcanza una nitidez poco común; un territorio franco donde las ideas se dicen sin adornos ni defensas.",
+        example: "A las dos de la mañana, cuando la ciudad entera parecía haberse rendido, en madrugada-clara soltó la frase más honesta de toda la semana, como si la oscuridad le quitara el peso de encima."
+      },
+      {
+        num: "16",
+        word: "Mapa-estelar",
+        pos: "sustantivo masculino",
+        image: "https://i.pinimg.com/736x/9b/b5/d1/9bb5d13efe0fd3c90d48bfe3a0d4fd03.jpg",
+        slot: "constelacion.jpg",
+        definition: "La cartografía secreta de sus afinidades, manías, referencias y luces lejanas —un cielo particular hecho de guiños, planetas propios y distancias suaves— que solo se empieza a entender cuando se mira con paciencia de astrónomo.",
+        example: "No bastaba con conocer su nombre para ubicarla: había que leer su mapa-estelar con calma, entendiendo qué estrella marcaba su humor y cuál señalaba que necesitaba espacio."
+      },
+      {
+        num: "17",
+        word: "Detalle-cinta",
+        pos: "sustantivo masculino",
+        image: "https://i.pinimg.com/1200x/52/83/b0/5283b0cfe358778a4ef1b44004a138ff.jpg",
+        slot: "detalle.jpg",
+        definition: "El fotograma pequeño —un pestañeo, el borde de una manga, la forma en que acomoda un cuaderno— que sobrevive intacto en el carrete íntimo y pesa más que cualquier escena grande o ensayada.",
+        example: "De toda aquella noche no quedó el ruido del fondo sino un detalle-cinta: la luz rozándole la mejilla un segundo antes de girar la cabeza."
+      },
+      {
+        num: "18",
+        word: "Pulso-marea",
+        pos: "sustantivo masculino",
+        image: "https://i.pinimg.com/736x/6a/4c/99/6a4c99ac240af79538608e5309b5ac3f.jpg",
+        slot: "pulso.jpg",
+        definition: "El ritmo natural de pleamar y bajamar con el que alterna cercanía y retiro, entrega y resguardo; una oscilación viva que no es contradicción sino respiración, tan legítima como el agua volviendo sobre la orilla.",
+        example: "Quien intenta exigirle una marea quieta no la entiende; su pulso-marea sube, acompaña, se recoge a lo suyo y vuelve a traer claridad cuando el agua regresa."
+      },
+      {
+        num: "19",
+        word: "Horizonte-tinta",
+        pos: "sustantivo masculino",
+        image: "https://i.pinimg.com/736x/14/3f/ce/143fceca94e0eb46c23f910d20038938.jpg",
+        slot: "horizonte.jpg",
+        definition: "La línea viva donde termina lo que ya mostró y empieza lo que aún no ha querido escribir sobre sí misma, recordando que ninguna palabra definitiva alcanza para encerrar a alguien que sigue creciendo.",
+        example: "Cada vez que creíamos haber terminado de entenderla, aparecía un horizonte-tinta más allá del margen, abriendo una página nueva que nadie había previsto."
+      },
+      {
+        num: "20",
+        word: "Constancia-silenciosa",
+        pos: "locución nominal",
+        image: "https://i.pinimg.com/736x/9e/75/14/9e7514869250d0a72cba4586bf1fa9a1.jpg",
+        slot: "constancia.jpg",
+        definition: "La permanencia discreta de quien no busca aplausos, medallas ni testigos para sostener lo que importa, pero permanece ahí —firme, entera y fiel a su propio eje— cuando las modas y las prisas ya se fueron.",
+        example: "No hubo anuncios ni grandes proclamas: su constancia-silenciosa fue lo único que mantuvo el rumbo firme cuando el resto de la escena se volvió impredecible."
+      }
+    ];
+
+    let current = 0;
+    const indexBar = document.getElementById("indexBar");
+    const card = document.getElementById("card");
+    const counter = document.getElementById("counter");
+    const themeBtn = document.getElementById("themeBtn");
+
+    function renderIndex() {
+      indexBar.innerHTML = "";
+      entries.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "word-btn" + (idx === current ? " active" : "");
+        btn.textContent = `${item.num} · ${item.word}`;
+        btn.onclick = () => { current = idx; render(); };
+        indexBar.appendChild(btn);
+      });
+    }
+
+    function renderCard() {
+      const item = entries[current];
+      const safeSrc = item.image ? item.image.replace(/"/g, "&quot;") : "";
+
+      card.innerHTML = `
+        <div>
+          <div class="frame" id="frame">
+            ${
+              safeSrc
+                ? `<img src="${safeSrc}" alt="${item.word}" onerror="this.remove(); document.getElementById('fb').style.display='block';" />
+                   <div class="fallback" id="fb" style="display:none;">Sin vista previa disponible (${item.slot}).</div>`
+                : `<div class="fallback">Ranura reservada: ${item.slot}</div>`
+            }
+          </div>
+        </div>
+        <div>
+          <div class="meta">${item.num} / 20 · ${item.pos}</div>
+          <h2 class="entry-title">${item.word}</h2>
+          <p>${item.definition}</p>
+          <blockquote class="example">“${item.example}”</blockquote>
+        </div>
+      `;
+    }
+
+    function render() {
+      counter.textContent = `${entries[current].num} / 20`;
+      renderIndex();
+      renderCard();
+    }
+
+    themeBtn.onclick = () => {
+      document.body.classList.toggle("parchment");
+      themeBtn.textContent = document.body.classList.contains("parchment")
+        ? "Oscuro nocturno"
+        : "Pergamino suave";
+    };
+
+    document.getElementById("prevBtn").onclick = () => {
+      current = (current - 1 + entries.length) % entries.length;
+      render();
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+      current = (current + 1) % entries.length;
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
